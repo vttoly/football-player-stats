@@ -119,7 +119,8 @@ repository, Pages needs a paid GitHub plan (Pro, Team or Enterprise); the site i
 ## Data
 
 Source: the Kaggle datasets [“Football Players Stats” by Hubert Sidorowicz](https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2026-2027)
-(sourced from FBref, MIT licence) – currently the **2024/25, 2025/26 and 2026/27** (ongoing) seasons.
+(sourced from [FBref](https://fbref.com), MIT licence) – currently the **2024/25, 2025/26 and 2026/27** (ongoing) seasons.
+FBref's advanced stats in the 2024/25 file (xG, npxG, xAG, progressive passes …) originally come from Opta (Stats Perform).
 
 Note: only the 2024/25 file contains every statistic – since 2025/26 FBref has no xG and few advanced stats
 (no npxG, xAG, key passes, tackles, blocks, clearances, ball recoveries, progressive passes/carries, pass completion,
@@ -249,10 +250,24 @@ The MIT licence does not cover the data in `data/`. Each file keeps the licence 
 
 | Files | Built from | Licence |
 |---|---|---|
-| `data/players.js`, `data/players-*.js` | [“Football Players Stats” by Hubert Sidorowicz](https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2026-2027), sourced from [FBref](https://fbref.com) | MIT |
+| `data/players.js`, `data/players-*.js` | [“Football Players Stats” by Hubert Sidorowicz](https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2026-2027), sourced from [FBref](https://fbref.com) (2024/25 advanced stats originally from Opta) | MIT |
 | `data/matches.js` | [“Live European Football Match Results” by Adrian Julius Aluoch](https://www.kaggle.com/datasets/adrianjuliusaluoch/live-european-football-match-results), sourced from the [football-data.org](https://www.football-data.org) API – filtered to the clubs in the player data, club names adapted | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | `data/cups.js`, `data/positions.js`, `data/profiles.js` | [“Football Data from Transfermarkt” by David Cariboo](https://www.kaggle.com/datasets/davidcariboo/player-scores), sourced from [Transfermarkt](https://www.transfermarkt.com) | CC0 1.0 |
 
 `data/matches.js` is therefore shared under CC BY-NC-SA 4.0 as well: it may be reused only non-commercially, with
 attribution (“Football data provided by the Football-Data.org API”) and under the same licence. The Kaggle licences
 cover those datasets; the original sources (FBref, football-data.org, Transfermarkt) have their own terms of use.
+Each data file names its source and licence in its first lines, since the files are also published on their own
+(GitHub Pages), next to the MIT `LICENSE` of the code.
+
+## Disclaimer and privacy
+
+- A private, non-commercial project, not affiliated with FBref / Sports Reference, Opta (Stats Perform),
+  Transfermarkt, football-data.org, Kaggle, the leagues or the clubs. Club and competition names belong to their owners.
+- No guarantee that the data is complete or correct. Market values are Transfermarkt's estimates, not actual transfer
+  fees. Rating scores, percentiles and similar players are this project's own calculations.
+- The website sets no cookies, uses no tracking or analytics and loads nothing from other servers. Settings (columns,
+  filters, saved filters, light/dark mode) are kept only in the visitor's browser (`localStorage`). The site is hosted on
+  GitHub Pages, where GitHub logs visitors' IP addresses (see
+  [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
+- The website's footer says all of this as well.

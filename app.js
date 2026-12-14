@@ -2213,7 +2213,8 @@
 
     $("footer").innerHTML =
       `Data: <a href="${escapeHtml(DATA.source)}" target="_blank" rel="noopener">Football Players Stats on Kaggle</a> ` +
-      `(Hubert Sidorowicz, sourced from FBref, MIT licence) · Updated: ${escapeHtml(DATA.generated)} · ` +
+      `(Hubert Sidorowicz, MIT licence), sourced from <a href="https://fbref.com" target="_blank" rel="noopener">FBref</a>; ` +
+      `the 2024/25 advanced stats (xG, progressive passes …) originally come from Opta (Stats Perform) · Updated: ${escapeHtml(DATA.generated)} · ` +
       `Seasons: ${state.seasons.join(", ")} · Mid-season transfers are combined per season. ` +
       `Since 2025/26 FBref has no xG and few advanced stats (xG, key passes, tackles, progressive passes …): ` +
       `those columns are hidden for these seasons, and ratings and similar players use the stats that remain.` +
@@ -2222,7 +2223,8 @@
         `filtered to the clubs here and club names adapted) · ` +
         `Football data provided by the <a href="https://www.football-data.org" target="_blank" rel="noopener">Football-Data.org</a> API.` : "") +
       (CUPS ? `<br>Domestic cups (DFB-Pokal, Copa del Rey, FA Cup, Coppa Italia), Champions League and Europa League: ` +
-        `<a href="${escapeHtml(CUPS.source)}" target="_blank" rel="noopener">Football Data from Transfermarkt on Kaggle</a> (David Cariboo, CC0) · ` +
+        `<a href="${escapeHtml(CUPS.source)}" target="_blank" rel="noopener">Football Data from Transfermarkt on Kaggle</a> (David Cariboo, CC0), ` +
+        `sourced from <a href="https://www.transfermarkt.com" target="_blank" rel="noopener">Transfermarkt</a> · ` +
         `${Object.entries(CUPS.seasons).map(([x, v]) => `${x}: games up to ${Object.values(v).map((g) => g.through).sort().pop()}`).join(", ")}. ` +
         `The source has no Coupe de France, no EFL Cup and no qualifying rounds, and no data after July 2026 (so none for 2026/27); ` +
         `the 2025/26 finals of the DFB-Pokal, FA Cup, Coppa Italia, Champions League and Europa League are missing. ` +
@@ -2231,7 +2233,15 @@
         `not per season; ${fmt(Object.keys(POSITIONS.players).length)} players matched, the others are compared by their FBref main position.` : "") +
       (PROFILES ? `<br>Market values, height, foot and contracts: Transfermarkt, same dataset – valuations up to ${escapeHtml(PROFILES.asOf)}, ` +
         `so a season's market value is the last one up to its end (for ${escapeHtml(PROFILES.seasons[PROFILES.seasons.length - 1])} the one from before the season); ` +
-        `contracts as of then, without those that had run out (no renewals or summer transfers after that).` : "");
+        `contracts as of then, without those that had run out (no renewals or summer transfers after that). ` +
+        `Market values are Transfermarkt's estimates, not actual transfer fees.` : "") +
+      `<br>Rating scores, percentiles and similar players are this site's own calculations (explained under “Best players by position”). ` +
+      `A private, non-commercial project, not affiliated with FBref / Sports Reference, Opta, Transfermarkt, football-data.org, Kaggle, ` +
+      `the leagues or the clubs; club and competition names belong to their owners. No guarantee that the data is complete or correct.` +
+      `<br>Privacy: no cookies, no tracking, nothing loaded from other servers – your settings (columns, filters, saved filters, theme) ` +
+      `stay in your browser's local storage. The site is hosted on GitHub Pages; GitHub logs visitors' IP addresses ` +
+      `(<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>). ` +
+      `Code: <a href="https://github.com/vttoly/football-player-stats" target="_blank" rel="noopener">GitHub</a> (MIT licence; the data keeps the licences named above).`;
     $("dataSource").textContent = `Europe's top 5 leagues · ${state.seasons[0]} to ${state.seasons[state.seasons.length - 1]}`;
 
     $("playerSearch").addEventListener("change", (e) => {
