@@ -1,0 +1,63 @@
+# Updates the player, match, cup and position data once a day and commits it when something changed.
+# Needs Kaggle credentials as repository secrets (Settings → Secrets and variables → Actions):
+# either KAGGLE_API_TOKEN (new-style token, starts with KGAT_) or KAGGLE_USERNAME + KAGGLE_KEY.
+name: Update data
+
+on:
+  schedule:
+    - cron: "23 4 * * *" # daily, 04:23 UTC
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Kaggle credentials
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ] && { [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; }; then
+            echo "::error::Kaggle credentials missing: add the repository secret KAGGLE_API_TOKEN, or KAGGLE_USERNAME and KAGGLE_KEY."
+            exit 1
+          fi
+
+      - name: Test the data scripts
+        run: python -m unittest discover -s tests
+
+      - name: Install dependencies
+        run: pip install pyarrow
+
+      - name: Player stats and club results (Kaggle)
+        run: python scripts/update_data.py
+
+      - name: Cups, Champions League, Europa League and positions (Transfermarkt)
+        run: python scripts/update_cups.py
+
+      - name: Check the new data
+        id: check
+        run: python scripts/check_update.py
+
+      - name: Commit and push
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -F data/raw/commit-message.txt
+          git push

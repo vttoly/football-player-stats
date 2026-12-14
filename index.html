@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player Stats</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- defer: the page renders while the scripts download; they run in this order before DOMContentLoaded -->
+  <script defer src="data/players.js"></script>
+  <script defer src="data/matches.js"></script>
+  <script defer src="data/cups.js"></script>
+  <script defer src="data/positions.js"></script>
+  <script defer src="data/profiles.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- On large screens .app is a 16:9 frame that fits the window; the page scrolls on to "Best players" -->
+  <div class="page">
+  <div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Player Stats</h1>
+      <p class="subtitle" id="dataSource">Europe's top 5 leagues</p>
+    </div>
+    <div class="actions">
+      <div class="seg-group scope" id="scopeToggle" data-scope-toggle role="group"
+        aria-label="Also count cup and European games in matches, minutes, goals, assists and cards"></div>
+      <button class="btn icon" id="themeToggle" type="button" aria-label="Toggle light/dark mode" title="Light/dark">☾</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="side" id="side" aria-label="Selected player">
+      <div class="filters">
+        <label class="grow">Search player
+          <input type="search" id="playerSearch" list="playerList" placeholder="Type a name … or click a row in the database" autocomplete="off">
+        </label>
+        <label>Season
+          <select id="seasonSelect"></select>
+        </label>
+        <datalist id="playerList"></datalist>
+      </div>
+
+      <div class="player-head">
+        <div class="name-row">
+          <h2 id="playerName"></h2>
+          <button class="btn small" type="button" id="openDash" hidden>Open dashboard</button>
+          <div class="form-strip" id="formStrip" hidden></div>
+        </div>
+        <p id="playerMeta" class="muted"></p>
+      </div>
+
+      <div class="kpis" id="kpis" aria-label="Key figures"></div>
+
+      <article class="card" id="matchCard" hidden>
+        <header>
+          <h3 id="matchTitle">Recent matches</h3>
+          <p class="muted" id="matchSubtitle"></p>
+        </header>
+        <div class="matches">
+          <ol class="match-list" id="matchList"></ol>
+          <div class="next-match" id="nextMatch"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card db" id="database" aria-labelledby="dbTitle">
+      <header class="db-head">
+        <div>
+          <h2 id="dbTitle">Player database</h2>
+          <p class="muted" id="dbSubtitle"></p>
+        </div>
+        <div class="toolbar">
+          <details class="dd" id="savedDd">
+            <summary class="btn">Saved filters</summary>
+            <div class="pop pop-right">
+              <ul class="saved-list" id="savedList"></ul>
+              <form class="save-form" id="saveForm">
+                <input type="text" id="saveName" placeholder="Name for the current filter" maxlength="60" required>
+                <button class="btn primary" type="submit">Save</button>
+              </form>
+            </div>
+          </details>
+          <details class="dd" id="columnsDd">
+            <summary class="btn">Columns <span class="badge" id="colCount"></span></summary>
+            <div class="pop pop-right pop-wide">
+              <div class="pop-actions">
+                <button type="button" class="link" data-cols="default">Default</button>
+                <button type="button" class="link" data-cols="all">All</button>
+                <button type="button" class="link" data-cols="none">Only player</button>
+              </div>
+              <p class="muted small col-note">Greyed-out columns have no values for the current filters and are not shown.</p>
+              <div class="col-groups" id="colGroups"></div>
+            </div>
+          </details>
+          <button class="btn" type="button" id="exportCsv">Export CSV</button>
+        </div>
+      </header>
+
+      <div class="presets" role="group" aria-labelledby="presetLabel">
+        <span class="muted small" id="presetLabel">Position presets</span>
+        <span class="preset-buttons" id="presets"></span>
+      </div>
+
+      <div class="db-filters" id="dbFilters">
+        <label class="field grow">Name
+          <input type="search" id="fName" placeholder="Filter by name …" autocomplete="off">
+        </label>
+        <!-- multi-select dropdowns are inserted here by app.js -->
+        <div class="field">Age
+          <span class="range">
+            <input type="number" id="fAgeMin" min="0" max="60" placeholder="from" aria-label="Minimum age">
+            <span>–</span>
+            <input type="number" id="fAgeMax" min="0" max="60" placeholder="to" aria-label="Maximum age">
+          </span>
+        </div>
+        <label class="field">Min. minutes
+          <input type="number" id="fMinMin" min="0" step="90" placeholder="any">
+        </label>
+      </div>
+
+      <div class="rules" id="ruleList"></div>
+
+      <div class="db-actions">
+        <button class="btn" type="button" id="addRule">+ Stat filter</button>
+        <button class="btn ghost" type="button" id="resetFilters">Reset filters</button>
+        <span class="db-meta muted small">
+          <span class="hidden-cols" id="hiddenCols" hidden></span>
+          <span id="dbCount"></span>
+        </span>
+      </div>
+
+      <div class="table-wrap"><table id="dataTable"></table></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </main>
+  </div>
+
+  <section class="best" id="best" aria-labelledby="bestTitle">
+    <header class="best-top">
+      <div>
+        <h2 id="bestTitle">Best players by position</h2>
+        <p class="muted" id="bestSubtitle"></p>
+      </div>
+      <div class="best-filters">
+        <label class="field">Season
+          <select id="bestSeason"></select>
+        </label>
+        <label class="field">League
+          <select id="bestLeague"></select>
+        </label>
+        <label class="field">Min. minutes
+          <input type="number" id="bestMinMin" min="0" step="90" placeholder="auto">
+        </label>
+        <div class="field">
+          <span id="bestRefLabel">Rated against</span>
+          <div class="seg-group ref" data-ref-toggle="plain" role="group" aria-labelledby="bestRefLabel"></div>
+        </div>
+      </div>
+    </header>
+    <details class="how" id="bestHow">
+      <summary>How is the rating score calculated?</summary>
+      <div class="how-body" id="bestHowBody"></div>
+    </details>
+    <div class="best-grid" id="bestGrid"></div>
+  </section>
+
+  <footer class="foot muted" id="footer"></footer>
+
+  <dialog class="dash" id="dash" aria-labelledby="dashName">
+    <header class="dash-head">
+      <div>
+        <h2 id="dashName"></h2>
+        <p class="muted" id="dashMeta"></p>
+        <p class="muted small dash-profile" id="dashProfile" hidden></p>
+      </div>
+      <button class="btn icon" type="button" id="dashClose" aria-label="Close dashboard" title="Close (Esc)">✕</button>
+    </header>
+    <div class="dash-body">
+      <div class="dash-controls">
+        <div class="seg-group" id="dashSeasons" role="group" aria-label="Season"></div>
+        <div class="seg-group scope" data-scope-toggle role="group"
+          aria-label="Also count cup and European games in matches, minutes, goals, assists and cards"></div>
+        <div class="seg-group ref" data-ref-toggle role="group" aria-label="Ratings and percentiles against"></div>
+      </div>
+      <div class="cmp-bar">
+        <label class="cmp-add">Compare with
+          <input type="search" id="cmpInput" list="cmpList" placeholder="Type a name …" autocomplete="off">
+        </label>
+        <datalist id="cmpList"></datalist>
+        <ul class="cmp-chips" id="cmpChips" aria-label="Players in the comparison"></ul>
+      </div>
+      <div id="dashSingle">
+        <section aria-labelledby="dashTilesTitle">
+          <h3 id="dashTilesTitle"></h3>
+          <div class="kpis" id="dashTiles"></div>
+          <p class="small dash-cup" id="dashCup"></p>
+        </section>
+        <section aria-labelledby="dashCompareTitle">
+          <h3 id="dashCompareTitle">Compared with players of the same position</h3>
+          <div id="dashCompare"></div>
+        </section>
+        <section aria-labelledby="simTitle">
+          <div class="sim-head">
+            <h3 id="simTitle">Similar players</h3>
+            <div class="seg-group" id="simFilter" role="group" aria-label="Which similar players to show"></div>
+          </div>
+          <div id="simList"></div>
+        </section>
+      </div>
+      <div id="dashMulti" hidden></div>
+    </div>
+  </dialog>
+
+  <dialog class="dash club" id="club" aria-labelledby="clubName">
+    <header class="dash-head">
+      <div>
+        <h2 id="clubName"></h2>
+        <p class="muted" id="clubMeta"></p>
+      </div>
+      <button class="btn icon" type="button" id="clubClose" aria-label="Close club view" title="Close (Esc)">✕</button>
+    </header>
+    <div class="dash-body">
+      <div class="dash-controls">
+        <div class="seg-group" id="clubSeasons" role="group" aria-label="Season"></div>
+        <label class="club-pick">Club
+          <select id="clubPick"></select>
+        </label>
+        <div class="seg-group scope" data-scope-toggle role="group"
+          aria-label="Also count cup and European games in matches, minutes, goals, assists and cards"></div>
+        <div class="seg-group ref" data-ref-toggle role="group" aria-label="Ratings and percentiles against"></div>
+      </div>
+      <section aria-labelledby="clubTilesTitle">
+        <h3 id="clubTilesTitle"></h3>
+        <div class="kpis" id="clubTiles"></div>
+      </section>
+      <section aria-labelledby="clubFormTitle" id="clubFormSec">
+        <h3 id="clubFormTitle">Recent results</h3>
+        <div id="clubForm"></div>
+      </section>
+      <section aria-labelledby="clubSquadTitle">
+        <h3 id="clubSquadTitle">Squad</h3>
+        <div id="clubSquad"></div>
+      </section>
+    </div>
+  </dialog>
+  </div>
+
+</body>
+</html>
